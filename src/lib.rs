@@ -23,13 +23,29 @@ use identify::{IdentifyError, MessageIdentifier, Presented};
 use message::Message;
 use xcore::Mechanism;
 
+/// The mechanism this module implements, declared here.
+///
+/// The Contract the first section is bound to, as the content claims it; it
+/// names no Party (ADR-0019, amendment 2026-11-11). **Identifies. Does not
+/// authenticate.**
+#[must_use]
+pub fn mechanism() -> Mechanism {
+    Mechanism::declare(
+        env!("CARGO_PKG_NAME"),
+        "contract",
+        xcore::IdentityClass::SharedSecret,
+        xcore::Layer::Message,
+        xcore::Assurance::Identifies,
+    )
+}
+
 /// Reads the Contract the first section is bound to.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Contract;
 
 impl MessageIdentifier for Contract {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::contract()
+        crate::mechanism()
     }
 
     fn identify(&self, message: &Message) -> Result<Option<Presented>, IdentifyError> {
