@@ -92,8 +92,8 @@ mod tests {
     fn the_bound_contract_is_a_detected_claim_and_names_no_party() {
         let claim = Contract
             .identify(&message(Some("party-x-orders-v2")))
-            .expect("read")
-            .expect("a claim");
+            .expect("the message should be read")
+            .expect("the message should carry a claim");
 
         assert_eq!(claim.value, "party-x-orders-v2");
         assert_eq!(claim.established, Established::Detected);
@@ -104,14 +104,19 @@ mod tests {
 
     #[test]
     fn a_section_bound_to_no_contract_presents_nothing() {
-        assert!(Contract.identify(&message(None)).expect("read").is_none());
+        assert!(
+            Contract
+                .identify(&message(None))
+                .expect("the message should be read")
+                .is_none()
+        );
     }
 
     #[test]
     fn a_binding_without_a_name_is_an_error_and_not_an_absence() {
         let failure = Contract
             .identify(&message(Some("  ")))
-            .expect_err("no name");
+            .expect_err("a binding without a name should be refused");
 
         assert!(failure.message.contains("no name"), "{failure}");
     }
@@ -125,6 +130,11 @@ mod tests {
             MessageTreatment::default(),
         );
 
-        assert!(Contract.identify(&message).expect("read").is_none());
+        assert!(
+            Contract
+                .identify(&message)
+                .expect("the message should be read")
+                .is_none()
+        );
     }
 }
